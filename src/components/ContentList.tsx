@@ -35,38 +35,44 @@ export default function ContentList({
 }: ContentListProps) {
   if (items.length === 0) {
     return (
-      <div className="empty-state">
-        <h3>No content found</h3>
+      <div className="px-5 py-9 text-center text-slate-500">
+        <h3 className="mb-2 font-semibold text-slate-900">No content found</h3>
         <p>Start by creating your first content item.</p>
       </div>
     );
   }
 
   return (
-    <div className="content-list">
+    <div className="grid gap-3">
       {items.map((item) => (
-        <article className="content-card" key={item.id}>
-          <div className="content-card-info">
+        <article
+          className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
+          key={item.id}
+        >
+          <div className="min-w-0">
             <div>
-              <span className="platform-label">
+              <span className="inline-block rounded-full bg-violet-100 px-2 py-1 text-xs font-bold text-violet-800">
                 {item.platform}
               </span>
 
-              <h3>{item.title}</h3>
+              <h3 className="mt-2 break-words font-semibold text-slate-900">
+                {item.title}
+              </h3>
 
-              <p>
+              <p className="mt-1 text-sm text-slate-600">
                 Scheduled: {formatDate(item.scheduledAt)}
               </p>
 
-              <small>
+              <small className="mt-1 block text-xs text-slate-500">
                 Created:{" "}
                 {new Date(item.createdAt).toLocaleDateString()}
               </small>
             </div>
           </div>
 
-          <div className="content-card-actions">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <select
+              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 sm:w-36"
               aria-label={`Status for ${item.title}`}
               value={item.status}
               onChange={(event) =>
@@ -85,7 +91,7 @@ export default function ContentList({
 
             <button
               type="button"
-              className="delete-button"
+              className="min-h-11 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
               onClick={() => onDelete(item.id)}
             >
               Delete

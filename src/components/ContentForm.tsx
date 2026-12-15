@@ -62,12 +62,21 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
   }
 
   return (
-    <form className="content-form" onSubmit={handleSubmit} noValidate>
-      <h2>Add new content</h2>
+    <form
+      className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <h2 className="text-xl font-semibold">Add new content</h2>
 
-      <label>
+      <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
         Title
         <input
+          className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 font-normal text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 ${
+            errors.title
+              ? "border-red-500 bg-red-50"
+              : "border-slate-300"
+          }`}
           type="text"
           value={title}
           onChange={(event) => {
@@ -80,15 +89,20 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           aria-describedby={errors.title ? "title-error" : undefined}
         />
         {errors.title && (
-          <span className="form-error" id="title-error" role="alert">
+          <span className="text-sm font-medium text-red-700" id="title-error" role="alert">
             {errors.title}
           </span>
         )}
       </label>
 
-      <label>
+      <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
         Platform
         <select
+          className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 font-normal text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 ${
+            errors.platform
+              ? "border-red-500 bg-red-50"
+              : "border-slate-300"
+          }`}
           value={platform}
           onChange={(event) => {
             setPlatform(event.target.value as Platform);
@@ -104,15 +118,20 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           ))}
         </select>
         {errors.platform && (
-          <span className="form-error" id="platform-error" role="alert">
+          <span className="text-sm font-medium text-red-700" id="platform-error" role="alert">
             {errors.platform}
           </span>
         )}
       </label>
 
-      <label>
+      <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
         Schedule
         <input
+          className={`min-h-11 w-full rounded-lg border bg-white px-3 py-2 font-normal text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 ${
+            errors.scheduledAt
+              ? "border-red-500 bg-red-50"
+              : "border-slate-300"
+          }`}
           type="datetime-local"
           value={scheduledAt}
           onChange={(event) => {
@@ -128,13 +147,18 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           }
         />
         {errors.scheduledAt && (
-          <span className="form-error" id="schedule-error" role="alert">
+          <span className="text-sm font-medium text-red-700" id="schedule-error" role="alert">
             {errors.scheduledAt}
           </span>
         )}
       </label>
 
-      <button type="submit">Add content</button>
+      <button
+        className="min-h-11 rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white transition hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+        type="submit"
+      >
+        Add content
+      </button>
     </form>
   );
 }
