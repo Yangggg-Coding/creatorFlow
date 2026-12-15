@@ -176,17 +176,17 @@ function ContentCard({
   }
 
   return (
-    <article className="grid gap-3 border-b border-[#e7ece9] py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <article className="grid gap-4 border-b border-[#e7ece9] px-5 py-6 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
       <div className="min-w-0">
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-800">
           {item.platform}
         </span>
 
-        <h3 className="mt-1 break-words text-sm font-semibold text-[#182722]">
+        <h3 className="mt-2 break-words text-sm font-semibold text-[#182722]">
           {item.title}
         </h3>
 
-        <p className="mt-1 text-xs text-[#687770]">
+        <p className="mt-2 text-xs text-[#687770]">
           {item.scheduledAt
             ? `Scheduled ${formatDate(item.scheduledAt)}`
             : "No schedule set"}
