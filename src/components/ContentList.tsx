@@ -182,7 +182,7 @@ function ContentCard({
           {item.platform}
         </span>
 
-        <h3 className="mt-2 break-words text-sm font-semibold text-[#182722]">
+        <h3 className="mt-2 wrap-break-word text-sm font-semibold text-[#182722]">
           {item.title}
         </h3>
 
