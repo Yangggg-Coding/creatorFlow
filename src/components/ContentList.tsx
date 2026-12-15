@@ -1,6 +1,6 @@
 import type {
   ContentItem,
-  contentStatus,
+  ContentStatus,
 } from "../types/models";
 
 import {
@@ -11,7 +11,7 @@ interface ContentListProps {
   items: ContentItem[];
   onStatusChange: ( 
     id: string,
-    status: contentStatus
+    status: ContentStatus
   ) => void;
   onDelete: (id: string) => void;
 }
@@ -72,7 +72,7 @@ export default function ContentList({
               onChange={(event) =>
                 onStatusChange(
                   item.id,
-                  event.target.value as contentStatus
+                  event.target.value as ContentStatus
                 )
               }
             >

@@ -4,7 +4,7 @@ export const PLATFORMS = [
   "YouTube",
   "Facebook",
 ] as const;
-export type platForm = (typeof PLATFORMS)[number];
+export type Platform = (typeof PLATFORMS)[number];
 
 export const CONTENT_STATUSES = [
   "Idea",
@@ -12,13 +12,13 @@ export const CONTENT_STATUSES = [
   "Scheduled",
   "Published",
 ] as const;
-export type contentStatus = (typeof CONTENT_STATUSES)[number];
+export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 
 export interface ContentItem {
   id: string;
   title: string;
-  platform: platForm;
-  status: contentStatus;
+  platform: Platform;
+  status: ContentStatus;
   scheduledAt: string | null;
   createdAt: string;
 }

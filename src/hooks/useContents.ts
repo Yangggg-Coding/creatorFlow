@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type {
   ContentItem,
-  contentStatus,
+  ContentStatus,
   CreateContentInput,
 } from "../types/models";
 
@@ -43,7 +43,7 @@ export function useContents() {
     );
   }
 
-  function updateStatus(id: string, status: contentStatus): void {
+  function updateStatus(id: string, status: ContentStatus): void {
     const nextItems = items.map((item) =>
       item.id === id ? { ...item, status } : item,
     );

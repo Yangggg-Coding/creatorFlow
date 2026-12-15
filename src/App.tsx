@@ -5,12 +5,12 @@ import ContentList from "./components/ContentList";
 
 import { useContents } from "./hooks/useContents";
 
-import type { contentStatus } from "./types/models";
+import type { ContentStatus } from "./types/models";
 import { CONTENT_STATUSES } from "./types/models";
 
 import "./index.css";
 
-type StatusFilter = "All" | contentStatus;
+type StatusFilter = "All" | ContentStatus;
 
 export default function App() {
   const { items, addContent, updateStatus, deleteContent, storageError } =
