@@ -10,7 +10,6 @@ export const CONTENT_STATUSES = [
   "Idea",
   "Draft",
   "Scheduled",
-  "Scheduled",
   "Published",
 ] as const;
 export type contentStatus = (typeof CONTENT_STATUSES)[number];

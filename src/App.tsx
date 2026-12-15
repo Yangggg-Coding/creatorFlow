@@ -8,7 +8,7 @@ import { useContents } from "./hooks/useContents";
 import type { contentStatus } from "./types/models";
 import { CONTENT_STATUSES } from "./types/models";
 
-import "./styles.css";
+import "./index.css";
 
 type StatusFilter = "All" | contentStatus;
 
