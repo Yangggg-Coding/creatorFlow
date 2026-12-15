@@ -12,10 +12,18 @@ import "./index.css";
 
 type StatusFilter = "All" | ContentStatus;
 
+function getScheduleTime(date: string | null): number {
+  if (!date) return Number.POSITIVE_INFINITY;
+
+  const timestamp = Date.parse(date);
+  return Number.isNaN(timestamp) ? Number.POSITIVE_INFINITY : timestamp;
+}
+
 export default function App() {
   const {
     items,
     addContent,
+    updateContent,
     updateStatus,
     deleteContent,
     storageError,
@@ -23,10 +31,43 @@ export default function App() {
   } = useContents();
 
   const [filter, setFilter] = useState<StatusFilter>("All");
+  const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<
+    "newest" | "oldest" | "title" | "schedule"
+  >("newest");
 
-  // Filter the content based on its status.
-  const filteredItems =
-    filter === "All" ? items : items.filter((item) => item.status === filter);
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const filteredItems = items
+    .filter((item) => {
+      const matchesStatus = filter === "All" || item.status === filter;
+      const matchesSearch =
+        !normalizedSearch ||
+        item.title.toLocaleLowerCase().includes(normalizedSearch) ||
+        item.platform.toLocaleLowerCase().includes(normalizedSearch);
+
+      return matchesStatus && matchesSearch;
+    })
+    .slice()
+    .sort((first, second) => {
+      if (sortOrder === "title") {
+        return first.title.localeCompare(second.title);
+      }
+
+      if (sortOrder === "schedule") {
+        const firstSchedule = getScheduleTime(first.scheduledAt);
+        const secondSchedule = getScheduleTime(second.scheduledAt);
+        return firstSchedule === secondSchedule
+          ? 0
+          : firstSchedule - secondSchedule;
+      }
+
+      const createdAtDifference =
+        new Date(first.createdAt).getTime() -
+        new Date(second.createdAt).getTime();
+      return sortOrder === "newest"
+        ? -createdAtDifference
+        : createdAtDifference;
+    });
 
   // Calculate dashboard statistics.
   const totalContent = items.length;
@@ -107,13 +148,23 @@ export default function App() {
           <ContentForm onAdd={addContent} />
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
               <div>
                 <h2 className="text-xl font-semibold">Your content</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  {filteredItems.length} items found
+                  {filteredItems.length}{" "}
+                  {filteredItems.length === 1 ? "item" : "items"} found
                 </p>
               </div>
+
+              <input
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search title or platform"
+                aria-label="Search content by title or platform"
+              />
 
               <select
                 className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 sm:w-auto sm:min-w-40"
@@ -131,12 +182,38 @@ export default function App() {
                   </option>
                 ))}
               </select>
+
+              <select
+                className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 sm:w-auto"
+                value={sortOrder}
+                onChange={(event) =>
+                  setSortOrder(
+                    event.target.value as
+                      | "newest"
+                      | "oldest"
+                      | "title"
+                      | "schedule",
+                  )
+                }
+                aria-label="Sort content"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="title">Title A–Z</option>
+                <option value="schedule">Earliest schedule</option>
+              </select>
             </div>
 
             <ContentList
               items={filteredItems}
+              onEdit={updateContent}
               onStatusChange={updateStatus}
               onDelete={deleteContent}
+              emptyMessage={
+                normalizedSearch || filter !== "All"
+                  ? "Try changing the search or status filter."
+                  : "Create your first content item to get started."
+              }
             />
           </div>
         </section>

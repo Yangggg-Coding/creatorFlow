@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   ContentItem,
@@ -23,19 +23,24 @@ function createId(): string {
 
 export function useContents() {
   const [items, setItems] = useState<ContentItem[]>(() => loadContents());
-  const itemsRef = useRef(items);
+  const shouldPersistRef = useRef(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  function commitItems(update: (current: ContentItem[]) => ContentItem[]) {
-    const nextItems = update(itemsRef.current);
-    itemsRef.current = nextItems;
-    setItems(nextItems);
+  useEffect(() => {
+    if (!shouldPersistRef.current) return;
+
+    shouldPersistRef.current = false;
     setStorageError(
-      saveContents(nextItems)
+      saveContents(items)
         ? null
         : "Unable to save changes. Check your browser storage.",
     );
+  }, [items]);
+
+  function commitItems(update: (current: ContentItem[]) => ContentItem[]) {
+    shouldPersistRef.current = true;
+    setItems((current) => update(current));
   }
 
   function addContent(input: CreateContentInput): void {
@@ -76,13 +81,41 @@ export function useContents() {
     );
   }
 
+  function updateContent(id: string, input: CreateContentInput): void {
+    if (typeof input.title !== "string" || !input.title.trim()) {
+      setValidationError("Enter a title before saving changes.");
+      return;
+    }
+
+    if (!isPlatform(input.platform)) {
+      setValidationError("Select a valid platform before saving changes.");
+      return;
+    }
+
+    setValidationError(null);
+    commitItems((current) =>
+      current.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              title: input.title.trim(),
+              platform: input.platform,
+              scheduledAt: input.scheduledAt,
+            }
+          : item,
+      ),
+    );
+  }
+
   function deleteContent(id: string): void {
+    setValidationError(null);
     commitItems((current) => current.filter((item) => item.id !== id));
   }
 
   return {
     items,
     addContent,
+    updateContent,
     updateStatus,
     deleteContent,
     storageError,
