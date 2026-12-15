@@ -89,7 +89,11 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           aria-describedby={errors.title ? "title-error" : undefined}
         />
         {errors.title && (
-          <span className="text-sm font-medium text-red-700" id="title-error" role="alert">
+          <span
+            className="text-sm font-medium text-red-700"
+            id="title-error"
+            role="alert"
+          >
             {errors.title}
           </span>
         )}
@@ -118,7 +122,11 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           ))}
         </select>
         {errors.platform && (
-          <span className="text-sm font-medium text-red-700" id="platform-error" role="alert">
+          <span
+            className="text-sm font-medium text-red-700"
+            id="platform-error"
+            role="alert"
+          >
             {errors.platform}
           </span>
         )}
@@ -147,7 +155,11 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
           }
         />
         {errors.scheduledAt && (
-          <span className="text-sm font-medium text-red-700" id="schedule-error" role="alert">
+          <span
+            className="text-sm font-medium text-red-700"
+            id="schedule-error"
+            role="alert"
+          >
             {errors.scheduledAt}
           </span>
         )}

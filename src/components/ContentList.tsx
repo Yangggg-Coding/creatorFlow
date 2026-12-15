@@ -55,7 +55,7 @@ export default function ContentList({
                 {item.platform}
               </span>
 
-              <h3 className="mt-2 break-words font-semibold text-slate-900">
+              <h3 className="mt-2 wrap-break-words font-semibold text-slate-900">
                 {item.title}
               </h3>
 

@@ -25,7 +25,7 @@ creatorflow/
 │   ├── services/            # API client and external-service clients
 │   ├── types/               # Domain models and shared types
 │   ├── App.tsx              # Root application component
-│   ├── index.css            # Global styles
+│   ├── index.css            # Tailwind CSS entry point
 │   └── main.tsx             # React entry point
 ├── vite.config.ts           # Vite configuration
 ├── tsconfig*.json           # TypeScript configuration
@@ -38,6 +38,8 @@ creatorflow/
 npm install
 npm run dev
 ```
+
+The UI uses Tailwind CSS v4 through the Vite plugin.
 
 ## Quality checks
 
