@@ -30,7 +30,12 @@ function formatDate(date: string | null): string {
     return date;
   }
 
-  return parsedDate.toLocaleString();
+  return parsedDate.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function toLocalDateTime(date: string | null): string {
@@ -103,12 +108,12 @@ function ContentCard({
 
   if (editing) {
     return (
-      <article className="rounded-xl border border-violet-200 bg-violet-50/40 p-4">
+      <article className="rounded-md border border-[#dce4df] bg-[#f8faf8] p-4">
         <form className="grid gap-3" onSubmit={saveEdit} noValidate>
-          <label className="grid gap-1 text-sm font-semibold text-slate-700">
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
             Title
             <input
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+              className="min-h-10 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 font-normal text-[#182722] outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
               type="text"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
@@ -117,10 +122,10 @@ function ContentCard({
             />
           </label>
 
-          <label className="grid gap-1 text-sm font-semibold text-slate-700">
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
             Platform
             <select
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+              className="min-h-10 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 font-normal text-[#182722] outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
               value={platform}
               onChange={(event) =>
                 setPlatform(event.target.value as Platform)
@@ -134,10 +139,10 @@ function ContentCard({
             </select>
           </label>
 
-          <label className="grid gap-1 text-sm font-semibold text-slate-700">
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
             Schedule
             <input
-              className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-200"
+              className="min-h-10 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 font-normal text-[#182722] outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
               type="datetime-local"
               value={scheduledAt}
               onChange={(event) => setScheduledAt(event.target.value)}
@@ -152,13 +157,13 @@ function ContentCard({
 
           <div className="flex flex-wrap gap-2">
             <button
-              className="min-h-10 rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+              className="min-h-9 rounded-md bg-[#183d32] px-3 py-2 text-sm font-semibold text-white hover:bg-[#245344] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               type="submit"
             >
               Save changes
             </button>
             <button
-              className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+              className="min-h-9 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-sm font-semibold text-[#44544c] hover:bg-[#f4f6f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
               type="button"
               onClick={() => setEditing(false)}
             >
@@ -171,28 +176,30 @@ function ContentCard({
   }
 
   return (
-    <article className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center">
+    <article className="grid gap-3 border-b border-[#e7ece9] py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
-        <span className="inline-block rounded-full bg-violet-100 px-2 py-1 text-xs font-bold text-violet-800">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-800">
           {item.platform}
         </span>
 
-        <h3 className="mt-2 wrap-break-words font-semibold text-slate-900">
+        <h3 className="mt-1 break-words text-sm font-semibold text-[#182722]">
           {item.title}
         </h3>
 
-        <p className="mt-1 text-sm text-slate-600">
-          Scheduled: {formatDate(item.scheduledAt)}
+        <p className="mt-1 text-xs text-[#687770]">
+          {item.scheduledAt
+            ? `Scheduled ${formatDate(item.scheduledAt)}`
+            : "No schedule set"}
         </p>
 
-        <small className="mt-1 block text-xs text-slate-500">
-          Created: {new Date(item.createdAt).toLocaleDateString()}
+        <small className="mt-1 block text-[11px] text-[#89968f]">
+          Added {new Date(item.createdAt).toLocaleDateString()}
         </small>
       </div>
 
-      <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <div className="flex flex-wrap items-center gap-2">
         <select
-          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-200 sm:w-36"
+          className="min-h-9 min-w-32 rounded-md border border-[#d5ded9] bg-white px-2.5 py-1.5 text-sm text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
           aria-label={`Status for ${item.title}`}
           value={item.status}
           onChange={(event) =>
@@ -207,7 +214,7 @@ function ContentCard({
         </select>
 
         <button
-          className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+          className="min-h-9 rounded-md border border-[#d5ded9] bg-white px-3 py-1.5 text-sm font-medium text-[#44544c] transition hover:bg-[#f4f6f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
           type="button"
           onClick={startEditing}
         >
@@ -216,19 +223,19 @@ function ContentCard({
 
         {confirmingDelete ? (
           <div
-            className="flex items-center gap-2"
+            className="flex flex-wrap items-center gap-2"
             role="group"
             aria-label={`Confirm deletion of ${item.title}`}
           >
             <button
-              className="min-h-11 rounded-lg bg-red-700 px-3 py-2 font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+              className="min-h-9 rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
               type="button"
               onClick={() => onDelete(item.id)}
             >
               Delete item
             </button>
             <button
-              className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
+              className="min-h-9 rounded-md border border-[#d5ded9] bg-white px-3 py-1.5 text-sm font-medium text-[#44544c] transition hover:bg-[#f4f6f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500"
               type="button"
               onClick={() => setConfirmingDelete(false)}
             >
@@ -237,7 +244,7 @@ function ContentCard({
           </div>
         ) : (
           <button
-            className="min-h-11 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            className="min-h-9 rounded-md px-2.5 py-1.5 text-sm font-medium text-[#65736c] transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
             type="button"
             onClick={() => setConfirmingDelete(true)}
           >
@@ -258,8 +265,8 @@ export default function ContentList({
 }: ContentListProps) {
   if (items.length === 0) {
     return (
-      <div className="px-5 py-9 text-center text-slate-500">
-        <h3 className="mb-2 font-semibold text-slate-900">
+      <div className="px-5 py-12 text-center text-[#718078]">
+        <h3 className="mb-2 text-sm font-semibold text-[#34443c]">
           No matching content
         </h3>
         <p>{emptyMessage}</p>
