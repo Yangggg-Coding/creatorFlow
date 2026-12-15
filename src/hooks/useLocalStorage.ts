@@ -2,7 +2,7 @@ import type {
   ContentItem,
 } from "../../src/types/models";
 
-import { CONTENT_STATUSES, PLATFORMS } from "../../src/types/models";
+import { isContentStatus, isPlatform } from "../types/models";
 
 import { initialContents } from "../../public/data/initialContent";
 
@@ -16,18 +16,11 @@ function isContentItem(value: unknown): value is ContentItem {
 
   const item = value as Record<string, unknown>;
 
-  const validPlatform = PLATFORMS.some(
-    (platform) => platform === item.platform,
-  );
-  const validStatus = CONTENT_STATUSES.some(
-    (status) => status === item.status,
-  );
-
   return (
     typeof item.id === "string" &&
     typeof item.title === "string" &&
-    validPlatform &&
-    validStatus &&
+    isPlatform(item.platform) &&
+    isContentStatus(item.status) &&
     (item.scheduledAt === null || typeof item.scheduledAt === "string") &&
     typeof item.createdAt === "string"
   );

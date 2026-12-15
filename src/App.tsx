@@ -13,8 +13,14 @@ import "./index.css";
 type StatusFilter = "All" | ContentStatus;
 
 export default function App() {
-  const { items, addContent, updateStatus, deleteContent, storageError } =
-    useContents();
+  const {
+    items,
+    addContent,
+    updateStatus,
+    deleteContent,
+    storageError,
+    validationError,
+  } = useContents();
 
   const [filter, setFilter] = useState<StatusFilter>("All");
 
@@ -49,6 +55,12 @@ export default function App() {
       {storageError && (
         <div className="storage-error" role="alert">
           {storageError}
+        </div>
+      )}
+
+      {validationError && (
+        <div className="validation-error" role="alert">
+          {validationError}
         </div>
       )}
 

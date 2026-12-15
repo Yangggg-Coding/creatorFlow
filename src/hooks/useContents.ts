@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type {
   ContentItem,
   ContentStatus,
   CreateContentInput,
 } from "../types/models";
+
+import { isContentStatus, isPlatform } from "../types/models";
 
 import { loadContents, saveContents } from "./useLocalStorage";
 
@@ -21,48 +23,61 @@ function createId(): string {
 
 export function useContents() {
   const [items, setItems] = useState<ContentItem[]>(() => loadContents());
-
+  const itemsRef = useRef(items);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  function commitItems(update: (current: ContentItem[]) => ContentItem[]) {
+    const nextItems = update(itemsRef.current);
+    itemsRef.current = nextItems;
+    setItems(nextItems);
+    setStorageError(
+      saveContents(nextItems)
+        ? null
+        : "Unable to save changes. Check your browser storage.",
+    );
+  }
 
   function addContent(input: CreateContentInput): void {
+    if (typeof input.title !== "string" || !input.title.trim()) {
+      setValidationError("Enter a title before adding content.");
+      return;
+    }
+
+    if (!isPlatform(input.platform)) {
+      setValidationError("Select a valid platform before adding content.");
+      return;
+    }
+
     const newContent: ContentItem = {
       id: createId(),
-      title: input.title,
+      title: input.title.trim(),
       platform: input.platform,
       status: "Idea",
       scheduledAt: input.scheduledAt,
       createdAt: new Date().toISOString(),
     };
 
-    const nextItems = [newContent, ...items];
-    setItems(nextItems);
-    setStorageError(
-      saveContents(nextItems)
-        ? null
-        : "Unable to save changes. Check your browser storage.",
-    );
+    setValidationError(null);
+    commitItems((current) => [newContent, ...current]);
   }
 
   function updateStatus(id: string, status: ContentStatus): void {
-    const nextItems = items.map((item) =>
-      item.id === id ? { ...item, status } : item,
-    );
-    setItems(nextItems);
-    setStorageError(
-      saveContents(nextItems)
-        ? null
-        : "Unable to save changes. Check your browser storage.",
+    if (!isContentStatus(status)) {
+      setValidationError("Choose a valid status.");
+      return;
+    }
+
+    setValidationError(null);
+    commitItems((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, status } : item,
+      ),
     );
   }
 
   function deleteContent(id: string): void {
-    const nextItems = items.filter((item) => item.id !== id);
-    setItems(nextItems);
-    setStorageError(
-      saveContents(nextItems)
-        ? null
-        : "Unable to save changes. Check your browser storage.",
-    );
+    commitItems((current) => current.filter((item) => item.id !== id));
   }
 
   return {
@@ -71,5 +86,6 @@ export function useContents() {
     updateStatus,
     deleteContent,
     storageError,
+    validationError,
   };
 }

@@ -81,6 +81,15 @@ select {
   color: #9b1c1c;
 }
 
+.validation-error {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid #efb4b4;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #9b1c1c;
+}
+
 .dashboard-section,
 .content-form,
 .content-section {

@@ -6,6 +6,10 @@ export const PLATFORMS = [
 ] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
+export function isPlatform(value: unknown): value is Platform {
+  return PLATFORMS.some((platform) => platform === value);
+}
+
 export const CONTENT_STATUSES = [
   "Idea",
   "Draft",
@@ -13,6 +17,10 @@ export const CONTENT_STATUSES = [
   "Published",
 ] as const;
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+
+export function isContentStatus(value: unknown): value is ContentStatus {
+  return CONTENT_STATUSES.some((status) => status === value);
+}
 
 export interface ContentItem {
   id: string;
