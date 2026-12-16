@@ -1,50 +1,41 @@
-
 # CreatorFlow
 
-CreatorFlow is a React and TypeScript application built with Vite.
+CreatorFlow is a responsive, local-first workspace for planning social media
+content. It is built with React, TypeScript, Vite, and Tailwind CSS.
 
-## Project structure
+## Features
 
-```text
-creatorflow/
-├── public/                  # Static files served as-is
-├── src/
-│   ├── assets/              # Images, fonts, and bundled media
-│   ├── components/
-│   │   ├── layout/          # AppLayout, AppSidebar, AppHeader
-│   │   └── ui/              # Button, Card, dialogs, and primitives
-│   ├── features/
-│   │   ├── dashboard/       # Dashboard metrics and overview
-│   │   ├── posts/           # Post editor and content management
-│   │   ├── calendar/        # Publishing schedule
-│   │   ├── analytics/       # Performance reports
-│   │   ├── audience/        # Audience and subscriber data
-│   │   └── settings/        # Account and app settings
-│   ├── hooks/               # useLocalStorage and shared hooks
-│   ├── lib/                 # formatters and framework-independent helpers
-│   ├── services/            # API client and external-service clients
-│   ├── types/               # Domain models and shared types
-│   ├── App.tsx              # Root application component
-│   ├── index.css            # Tailwind CSS entry point
-│   └── main.tsx             # React entry point
-├── vite.config.ts           # Vite configuration
-├── tsconfig*.json           # TypeScript configuration
-└── eslint.config.js         # ESLint configuration
-```
+- Create, edit, and delete content ideas for TikTok, Instagram, YouTube, and
+  Facebook.
+- Track each item as Idea, Draft, Scheduled, or Published.
+- Add an optional publication date and time; past dates are rejected.
+- Search by title or platform, filter by status, and sort by creation date,
+  title, or schedule.
+- View counts for total items and each workflow status.
+- Save content in browser local storage and restore it when the app is reopened.
+- Use the mobile-friendly layout, including touch-sized controls and clear
+  loading, empty, validation, and storage-error states.
 
-## Development
+Scheduling is for planning only: CreatorFlow does not publish posts or connect
+to social media accounts. Content is stored in the current browser profile;
+clearing that browser's site data removes it. If saved data cannot be read, the
+app displays a warning and loads the starter content instead.
+
+## Getting started
 
 ```powershell
 npm install
 npm run dev
 ```
 
-The UI uses Tailwind CSS v4 through the Vite plugin.
-
 ## Quality checks
 
 ```powershell
-npm run lint
 npm test
+npm run lint
 npm run build
 ```
+
+The test suite uses Vitest and React Testing Library to cover content creation,
+search/filter behavior, status and title updates, confirmed deletion, loading
+and empty states, local-storage persistence/recovery, and storage errors.
