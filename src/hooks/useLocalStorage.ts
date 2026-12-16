@@ -1,6 +1,6 @@
 import type {
   ContentItem,
-} from "../../src/types/models";
+} from "../types/models";
 
 import { isContentStatus, isPlatform } from "../types/models";
 
@@ -26,22 +26,31 @@ function isContentItem(value: unknown): value is ContentItem {
   );
 }
 
-export function loadContents(): ContentItem[] {
+export function loadContents(): {
+  contents: ContentItem[];
+  error: string | null;
+} {
   try {
     const savedData = window.localStorage.getItem(STORAGE_KEY);
 
     if (savedData === null) {
-      return initialContents;
+      return { contents: initialContents, error: null };
     }
 
     const parsedData: unknown = JSON.parse(savedData);
 
     if (Array.isArray(parsedData) && parsedData.every(isContentItem)) {
-      return parsedData;
+      return { contents: parsedData, error: null };
     }
-    return initialContents;
+    return {
+      contents: initialContents,
+      error: "Saved content could not be read. Showing starter content instead.",
+    };
   } catch {
-    return initialContents;
+    return {
+      contents: initialContents,
+      error: "Unable to load saved content. Showing starter content instead.",
+    };
   }
 }
 

@@ -26,6 +26,7 @@ export default function App() {
     updateContent,
     updateStatus,
     deleteContent,
+    isLoading,
     storageError,
     validationError,
   } = useContents();
@@ -84,7 +85,7 @@ export default function App() {
 
   return (
     <main className="min-h-screen bg-[#f4f6f5] font-sans text-[#182722]">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-8">
         <header className="mb-7 flex flex-col gap-4 border-b border-[#dce4df] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div
@@ -144,7 +145,7 @@ export default function App() {
                 Total items
               </p>
               <h3 className="mt-2 text-2xl font-semibold tabular-nums">
-                {totalContent}
+                {isLoading ? "—" : totalContent}
               </h3>
             </div>
 
@@ -153,7 +154,7 @@ export default function App() {
                 Ideas
               </p>
               <h3 className="mt-2 text-2xl font-semibold tabular-nums">
-                {totalIdeas}
+                {isLoading ? "—" : totalIdeas}
               </h3>
             </div>
 
@@ -162,7 +163,7 @@ export default function App() {
                 Scheduled
               </p>
               <h3 className="mt-2 text-2xl font-semibold tabular-nums">
-                {totalScheduled}
+                {isLoading ? "—" : totalScheduled}
               </h3>
             </div>
 
@@ -171,7 +172,7 @@ export default function App() {
                 Published
               </p>
               <h3 className="mt-2 text-2xl font-semibold tabular-nums">
-                {totalPublished}
+                {isLoading ? "—" : totalPublished}
               </h3>
             </div>
           </div>
@@ -180,21 +181,25 @@ export default function App() {
         <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
           <ContentForm onAdd={addContent} />
 
-          <div className="min-w-0 rounded-xl border border-[#dce4df] bg-white">
+          <div
+            className="min-w-0 rounded-xl border border-[#dce4df] bg-white"
+            aria-busy={isLoading}
+          >
             <div className="border-b border-[#e7ece9] px-5 py-4">
               <div className="mb-4 flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-semibold">Content library</h2>
                   <p className="mt-1 text-xs text-[#718078]">
-                  {filteredItems.length}{" "}
-                  {filteredItems.length === 1 ? "item" : "items"} found
+                  {isLoading
+                    ? "Loading library…"
+                    : `${filteredItems.length} ${filteredItems.length === 1 ? "item" : "items"} found`}
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_150px_160px]">
                 <input
-                  className="min-h-10 min-w-0 rounded-md border border-[#d5ded9] bg-[#fbfcfb] px-3 py-2 text-sm text-[#182722] outline-none transition placeholder:text-[#89968f] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:col-span-2 lg:col-span-1"
+                  className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-[#fbfcfb] px-3 py-2 text-base text-[#182722] outline-none transition placeholder:text-[#89968f] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:col-span-2 sm:text-sm lg:col-span-1"
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -203,7 +208,7 @@ export default function App() {
                 />
 
                 <select
-                  className="min-h-10 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-sm text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                  className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm"
                   value={filter}
                   onChange={(event) =>
                     setFilter(event.target.value as StatusFilter)
@@ -220,7 +225,7 @@ export default function App() {
                 </select>
 
                 <select
-                  className="min-h-10 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-sm text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                  className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm"
                   value={sortOrder}
                   onChange={(event) =>
                     setSortOrder(
@@ -246,10 +251,24 @@ export default function App() {
               onEdit={updateContent}
               onStatusChange={updateStatus}
               onDelete={deleteContent}
+              isLoading={isLoading}
+              emptyTitle={
+                items.length === 0
+                  ? "Your library is empty"
+                  : "No matching content"
+              }
               emptyMessage={
                 normalizedSearch || filter !== "All"
                   ? "Try changing the search or status filter."
                   : "Create your first content item to get started."
+              }
+              onClearFilters={
+                items.length > 0 && filteredItems.length === 0
+                  ? () => {
+                      setSearch("");
+                      setFilter("All");
+                    }
+                  : undefined
               }
             />
           </div>

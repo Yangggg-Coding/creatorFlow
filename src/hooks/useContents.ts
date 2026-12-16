@@ -22,10 +22,18 @@ function createId(): string {
 }
 
 export function useContents() {
-  const [items, setItems] = useState<ContentItem[]>(() => loadContents());
+  const [items, setItems] = useState<ContentItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const shouldPersistRef = useRef(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const result = loadContents();
+    setItems(result.contents);
+    setStorageError(result.error);
+    setIsLoading(false);
+  }, []);
 
   useEffect(() => {
     if (!shouldPersistRef.current) return;
@@ -114,6 +122,7 @@ export function useContents() {
 
   return {
     items,
+    isLoading,
     addContent,
     updateContent,
     updateStatus,

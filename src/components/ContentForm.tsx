@@ -80,7 +80,7 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
         Title
         <input
-          className={`min-h-10 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-[#182722] outline-none transition placeholder:text-[#89968f] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 ${
+          className={`min-h-11 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-base text-[#182722] outline-none transition placeholder:text-[#89968f] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm ${
             errors.title
               ? "border-red-500 bg-red-50"
               : "border-[#d5ded9]"
@@ -110,7 +110,7 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
         Platform
         <select
-          className={`min-h-10 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-[#182722] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 ${
+          className={`min-h-11 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-base text-[#182722] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm ${
             errors.platform
               ? "border-red-500 bg-red-50"
               : "border-[#d5ded9]"
@@ -143,7 +143,7 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
         Schedule
         <input
-          className={`min-h-10 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-[#182722] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 ${
+          className={`min-h-11 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-base text-[#182722] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm ${
             errors.scheduledAt
               ? "border-red-500 bg-red-50"
               : "border-[#d5ded9]"
@@ -174,7 +174,7 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       </label>
 
       <button
-        className="mt-1 min-h-10 rounded-md bg-[#183d32] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#245344] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+        className="mt-1 min-h-11 rounded-md bg-[#183d32] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#245344] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
         type="submit"
       >
         Add content
