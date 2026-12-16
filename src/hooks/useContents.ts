@@ -29,10 +29,21 @@ export function useContents() {
   const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
-    const result = loadContents();
-    setItems(result.contents);
-    setStorageError(result.error);
-    setIsLoading(false);
+    let cancelled = false;
+
+    void Promise.resolve()
+      .then(loadContents)
+      .then((result) => {
+        if (cancelled) return;
+
+        setItems(result.contents);
+        setStorageError(result.error);
+        setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

@@ -45,5 +45,6 @@ The UI uses Tailwind CSS v4 through the Vite plugin.
 
 ```powershell
 npm run lint
+npm test
 npm run build
 ```
