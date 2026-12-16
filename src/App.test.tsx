@@ -8,8 +8,39 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
+import type { ContentItem } from "./types/models";
 
 const STORAGE_KEY = "creatorflow:contents:v1";
+const testContents: ContentItem[] = [
+  {
+    id: "test-idea",
+    title: "Test idea post",
+    platform: "TikTok",
+    status: "Idea",
+    scheduledAt: null,
+    createdAt: "2026-12-14T08:00:00.000Z",
+  },
+  {
+    id: "test-draft",
+    title: "Test draft post",
+    platform: "YouTube",
+    status: "Draft",
+    scheduledAt: null,
+    createdAt: "2026-12-14T09:00:00.000Z",
+  },
+  {
+    id: "test-scheduled",
+    title: "Test scheduled post",
+    platform: "Instagram",
+    status: "Scheduled",
+    scheduledAt: "2026-12-20T12:00:00.000Z",
+    createdAt: "2026-12-14T10:00:00.000Z",
+  },
+];
+
+function seedContents(items: ContentItem[] = testContents): void {
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -21,16 +52,17 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("shows a first-item prompt when the library is empty", async () => {
-    window.localStorage.setItem(STORAGE_KEY, "[]");
+  it("starts with an empty library when no saved content exists", async () => {
     render(<App />);
 
     expect(
       await screen.findByRole("heading", { name: "Your library is empty" }),
     ).toBeInTheDocument();
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
   it("offers a recovery action when search has no matches", async () => {
+    seedContents();
     render(<App />);
     expect(await screen.findByText("3 items found")).toBeInTheDocument();
 
@@ -50,7 +82,7 @@ describe("App", () => {
 
   it("creates content and persists it to local storage", async () => {
     render(<App />);
-    await screen.findByText("3 items found");
+    await screen.findByRole("heading", { name: "Your library is empty" });
 
     fireEvent.change(screen.getByRole("textbox", { name: "Title" }), {
       target: { value: "A new creator update" },
@@ -71,6 +103,7 @@ describe("App", () => {
   });
 
   it("filters content by status", async () => {
+    seedContents();
     render(<App />);
     await screen.findByText("3 items found");
 
@@ -81,32 +114,33 @@ describe("App", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "My developer workspace setup",
+        name: "Test draft post",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Weekly coding progress" }),
+      screen.queryByRole("heading", { name: "Test scheduled post" }),
     ).not.toBeInTheDocument();
   });
 
   it("updates a post's status and title", async () => {
+    seedContents();
     render(<App />);
     await screen.findByText("3 items found");
 
     fireEvent.change(
       screen.getByRole("combobox", {
-        name: "Status for How I started learning React",
+        name: "Status for Test idea post",
       }),
       { target: { value: "Published" } },
     );
     expect(
       screen.getByRole("combobox", {
-        name: "Status for How I started learning React",
+        name: "Status for Test idea post",
       }),
     ).toHaveValue("Published");
 
     const heading = screen.getByRole("heading", {
-      name: "How I started learning React",
+      name: "Test idea post",
     });
     const card = heading.closest("article");
     if (!card) throw new Error("Content card not found");
@@ -124,7 +158,7 @@ describe("App", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", {
-        name: "How I started learning React",
+        name: "Test idea post",
       }),
     ).not.toBeInTheDocument();
     await waitFor(() => {
@@ -135,11 +169,12 @@ describe("App", () => {
   });
 
   it("deletes a post after confirmation and persists the removal", async () => {
+    seedContents();
     render(<App />);
     await screen.findByText("3 items found");
 
     const heading = screen.getByRole("heading", {
-      name: "How I started learning React",
+      name: "Test idea post",
     });
     const card = heading.closest("article");
     if (!card) throw new Error("Content card not found");
@@ -149,12 +184,12 @@ describe("App", () => {
 
     expect(
       await screen.queryByRole("heading", {
-        name: "How I started learning React",
+        name: "Test idea post",
       }),
     ).not.toBeInTheDocument();
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEY)).not.toContain(
-        "How I started learning React",
+        "Test idea post",
       );
     });
   });
@@ -182,7 +217,7 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
-  it("surfaces a browser storage read failure with a useful alert", async () => {
+  it("surfaces a browser storage read failure without adding content", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("storage unavailable");
     });
@@ -190,9 +225,21 @@ describe("App", () => {
 
     expect(
       await screen.findByRole("alert"),
-    ).toHaveTextContent("Unable to load saved content");
+    ).toHaveTextContent("Unable to access saved content");
     expect(
-      await screen.findByText("How I started learning React"),
+      await screen.findByRole("heading", { name: "Your library is empty" }),
+    ).toBeInTheDocument();
+  });
+
+  it("recovers from invalid saved JSON to an empty library", async () => {
+    window.localStorage.setItem(STORAGE_KEY, "{invalid");
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Saved content is invalid",
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Your library is empty" }),
     ).toBeInTheDocument();
   });
 });

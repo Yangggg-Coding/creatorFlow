@@ -18,8 +18,9 @@ content. It is built with React, TypeScript, Vite, and Tailwind CSS.
 
 Scheduling is for planning only: CreatorFlow does not publish posts or connect
 to social media accounts. Content is stored in the current browser profile;
-clearing that browser's site data removes it. If saved data cannot be read, the
-app displays a warning and loads the starter content instead.
+clearing that browser's site data removes it. A new browser profile starts with
+an empty library. If saved data is invalid or unavailable, the app displays a
+warning and opens an empty library rather than substituting example content.
 
 ## Getting started
 
@@ -38,4 +39,6 @@ npm run build
 
 The test suite uses Vitest and React Testing Library to cover content creation,
 search/filter behavior, status and title updates, confirmed deletion, loading
-and empty states, local-storage persistence/recovery, and storage errors.
+and empty states, local-storage persistence/recovery, and storage errors. Each
+test seeds its own explicit data where needed; the application does not load
+sample records automatically.
