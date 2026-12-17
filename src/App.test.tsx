@@ -243,12 +243,15 @@ describe("App", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(["scheduledAt", "createdAt"] as const)(
+  it.each([
+    ["scheduledAt", "2026-02-31T12:00"],
+    ["createdAt", "2026-02-31T12:00:00.000Z"],
+  ] as const)(
     "rejects saved content with an invalid %s date",
-    async (dateField) => {
+    async (dateField, invalidDate) => {
       const savedItem: ContentItem = {
         ...testContents[0],
-        [dateField]: "not-a-date",
+        [dateField]: invalidDate,
       };
       seedContents([savedItem]);
       render(<App />);
@@ -259,6 +262,9 @@ describe("App", () => {
       expect(
         await screen.findByRole("heading", { name: "Your library is empty" }),
       ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: testContents[0].title }),
+      ).not.toBeInTheDocument();
     },
   );
 });
