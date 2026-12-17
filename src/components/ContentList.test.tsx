@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import ContentList from "./ContentList";
+import { getScheduleValidationError } from "../lib/scheduleValidation";
 import type { ContentItem } from "../types/models";
 
 const item: ContentItem = {
@@ -66,5 +67,28 @@ describe("ContentList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete item" }));
 
     expect(onDelete).toHaveBeenCalledWith(item.id);
+  });
+
+  it("does not save an edit with a past schedule", () => {
+    const onEdit = vi.fn();
+    renderList({ onEdit });
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Schedule"), {
+      target: { value: "2020-01-01T10:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Schedule must be in the future.",
+    );
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed schedules while allowing an empty schedule", () => {
+    expect(getScheduleValidationError("not-a-date")).toBe(
+      "Enter a valid schedule.",
+    );
+    expect(getScheduleValidationError("")).toBeUndefined();
   });
 });

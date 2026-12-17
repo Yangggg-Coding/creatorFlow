@@ -12,6 +12,7 @@ import {
   isPlatform,
   PLATFORMS,
 } from "../types/models";
+import { getScheduleValidationError } from "../lib/scheduleValidation";
 
 interface ContentListProps {
   items: ContentItem[];
@@ -98,6 +99,12 @@ function ContentCard({
 
     if (!isPlatform(platform)) {
       setEditError("Select a valid platform.");
+      return;
+    }
+
+    const scheduleError = getScheduleValidationError(scheduledAt);
+    if (scheduleError) {
+      setEditError(scheduleError);
       return;
     }
 

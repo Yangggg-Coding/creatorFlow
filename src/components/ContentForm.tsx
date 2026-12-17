@@ -5,6 +5,7 @@ import {
   type CreateContentInput,
   type Platform,
 } from "../types/models";
+import { getScheduleValidationError } from "../lib/scheduleValidation";
 
 interface ContentFormProps {
   onAdd: (input: CreateContentInput) => void;
@@ -36,15 +37,8 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       nextErrors.platform = "Select a valid platform.";
     }
 
-    if (scheduledAt) {
-      const scheduledDate = new Date(scheduledAt);
-
-      if (Number.isNaN(scheduledDate.getTime())) {
-        nextErrors.scheduledAt = "Enter a valid schedule.";
-      } else if (scheduledDate.getTime() <= Date.now()) {
-        nextErrors.scheduledAt = "Schedule must be in the future.";
-      }
-    }
+    const scheduleError = getScheduleValidationError(scheduledAt);
+    if (scheduleError) nextErrors.scheduledAt = scheduleError;
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
