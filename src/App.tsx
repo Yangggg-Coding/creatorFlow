@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import CalendarView from "./components/CalendarView";
 import ContentForm from "./components/ContentForm";
 import ContentList from "./components/ContentList";
 
@@ -11,6 +12,7 @@ import { CONTENT_STATUSES } from "./types/models";
 import "./index.css";
 
 type StatusFilter = "All" | ContentStatus;
+type ContentView = "list" | "calendar";
 
 function getScheduleTime(date: string | null): number {
   if (!date) return Number.POSITIVE_INFINITY;
@@ -33,6 +35,7 @@ export default function App() {
 
   const [filter, setFilter] = useState<StatusFilter>("All");
   const [search, setSearch] = useState("");
+  const [contentView, setContentView] = useState<ContentView>("list");
   const [sortOrder, setSortOrder] = useState<
     "newest" | "oldest" | "title" | "schedule"
   >("newest");
@@ -195,9 +198,47 @@ export default function App() {
                     : `${filteredItems.length} ${filteredItems.length === 1 ? "item" : "items"} found`}
                   </p>
                 </div>
+                <div
+                  className="flex shrink-0 rounded-md border border-[#d5ded9] p-0.5"
+                  role="group"
+                  aria-label="Content view"
+                >
+                  <button
+                    className={`min-h-9 rounded px-2.5 text-sm font-medium ${
+                      contentView === "list"
+                        ? "bg-[#183d32] text-white"
+                        : "text-[#44544c] hover:bg-[#f4f6f5]"
+                    }`}
+                    type="button"
+                    aria-label="List view"
+                    aria-pressed={contentView === "list"}
+                    onClick={() => setContentView("list")}
+                  >
+                    List
+                  </button>
+                  <button
+                    className={`min-h-9 rounded px-2.5 text-sm font-medium ${
+                      contentView === "calendar"
+                        ? "bg-[#183d32] text-white"
+                        : "text-[#44544c] hover:bg-[#f4f6f5]"
+                    }`}
+                    type="button"
+                    aria-label="Calendar view"
+                    aria-pressed={contentView === "calendar"}
+                    onClick={() => setContentView("calendar")}
+                  >
+                    Calendar
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_150px_160px]">
+              <div
+                className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${
+                  contentView === "list"
+                    ? "lg:grid-cols-[minmax(0,1fr)_150px_160px]"
+                    : "lg:grid-cols-[minmax(0,1fr)_150px]"
+                }`}
+              >
                 <input
                   className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-[#fbfcfb] px-3 py-2 text-base text-[#182722] outline-none transition placeholder:text-[#89968f] focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:col-span-2 sm:text-sm lg:col-span-1"
                   type="search"
@@ -224,53 +265,59 @@ export default function App() {
                   ))}
                 </select>
 
-                <select
-                  className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm"
-                  value={sortOrder}
-                  onChange={(event) =>
-                    setSortOrder(
-                      event.target.value as
-                        | "newest"
-                        | "oldest"
-                        | "title"
-                        | "schedule",
-                    )
-                  }
-                  aria-label="Sort content"
-                >
-                  <option value="newest">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                  <option value="title">Title A–Z</option>
-                  <option value="schedule">Earliest schedule</option>
-                </select>
+                {contentView === "list" && (
+                  <select
+                    className="min-h-11 min-w-0 rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base text-[#34443c] outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+                    value={sortOrder}
+                    onChange={(event) =>
+                      setSortOrder(
+                        event.target.value as
+                          | "newest"
+                          | "oldest"
+                          | "title"
+                          | "schedule",
+                      )
+                    }
+                    aria-label="Sort content"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="title">Title A–Z</option>
+                    <option value="schedule">Earliest schedule</option>
+                  </select>
+                )}
               </div>
             </div>
 
-            <ContentList
-              items={filteredItems}
-              onEdit={updateContent}
-              onStatusChange={updateStatus}
-              onDelete={deleteContent}
-              isLoading={isLoading}
-              emptyTitle={
-                items.length === 0
-                  ? "Your library is empty"
-                  : "No matching content"
-              }
-              emptyMessage={
-                normalizedSearch || filter !== "All"
-                  ? "Try changing the search or status filter."
-                  : "Create your first content item to get started."
-              }
-              onClearFilters={
-                items.length > 0 && filteredItems.length === 0
-                  ? () => {
-                      setSearch("");
-                      setFilter("All");
-                    }
-                  : undefined
-              }
-            />
+            {contentView === "calendar" ? (
+              <CalendarView items={filteredItems} />
+            ) : (
+              <ContentList
+                items={filteredItems}
+                onEdit={updateContent}
+                onStatusChange={updateStatus}
+                onDelete={deleteContent}
+                isLoading={isLoading}
+                emptyTitle={
+                  items.length === 0
+                    ? "Your library is empty"
+                    : "No matching content"
+                }
+                emptyMessage={
+                  normalizedSearch || filter !== "All"
+                    ? "Try changing the search or status filter."
+                    : "Create your first content item to get started."
+                }
+                onClearFilters={
+                  items.length > 0 && filteredItems.length === 0
+                    ? () => {
+                        setSearch("");
+                        setFilter("All");
+                      }
+                    : undefined
+                }
+              />
+            )}
           </div>
         </section>
       </div>

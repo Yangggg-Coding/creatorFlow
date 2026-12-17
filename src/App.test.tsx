@@ -122,6 +122,40 @@ describe("App", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows scheduled posts in the calendar and supports month navigation", async () => {
+    const scheduledToday: ContentItem = {
+      ...testContents[2],
+      scheduledAt: new Date().toISOString(),
+    };
+    seedContents([scheduledToday]);
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Calendar view" }));
+
+    const currentMonth = new Date().toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric",
+    });
+    expect(
+      screen.getByRole("heading", { name: currentMonth }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Test scheduled post")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(
+      screen.getByRole("heading", {
+        name: new Date(
+          new Date().getFullYear(),
+          new Date().getMonth() + 1,
+          1,
+        ).toLocaleDateString(undefined, { month: "long", year: "numeric" }),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Test scheduled post")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(screen.getByText("Test scheduled post")).toBeInTheDocument();
+  });
+
   it("updates a post's status and title", async () => {
     seedContents();
     render(<App />);
