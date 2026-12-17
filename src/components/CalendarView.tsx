@@ -177,7 +177,7 @@ export default function CalendarView({ items }: CalendarViewProps) {
                       })}{" "}
                       · {item.platform}
                     </span>
-                    <span className="block break-words">{item.title}</span>
+                    <span className="block wrap-break-word">{item.title}</span>
                   </li>
                 ))}
               </ul>
