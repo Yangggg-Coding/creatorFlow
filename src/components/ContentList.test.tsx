@@ -85,6 +85,23 @@ describe("ContentList", () => {
     expect(onEdit).not.toHaveBeenCalled();
   });
 
+  it("saves a future schedule when editing", () => {
+    const onEdit = vi.fn();
+    renderList({ onEdit });
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Schedule"), {
+      target: { value: "2999-12-31T10:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(onEdit).toHaveBeenCalledWith(item.id, {
+      title: item.title,
+      platform: item.platform,
+      scheduledAt: "2999-12-31T10:00",
+    });
+  });
+
   it("rejects malformed schedules while allowing an empty schedule", () => {
     expect(getScheduleValidationError("not-a-date")).toBe(
       "Enter a valid schedule.",

@@ -6,6 +6,10 @@ import { isContentStatus, isPlatform } from "../types/models";
 
 const STORAGE_KEY = "creatorflow:contents:v1";
 
+function isValidDateString(value: string): boolean {
+  return !Number.isNaN(Date.parse(value));
+}
+
 //check if the structure is corret
 function isContentItem(value: unknown): value is ContentItem {
   if (typeof value != "object" || value === null) {
@@ -19,8 +23,11 @@ function isContentItem(value: unknown): value is ContentItem {
     typeof item.title === "string" &&
     isPlatform(item.platform) &&
     isContentStatus(item.status) &&
-    (item.scheduledAt === null || typeof item.scheduledAt === "string") &&
-    typeof item.createdAt === "string"
+    (item.scheduledAt === null ||
+      (typeof item.scheduledAt === "string" &&
+        isValidDateString(item.scheduledAt))) &&
+    typeof item.createdAt === "string" &&
+    isValidDateString(item.createdAt)
   );
 }
 

@@ -242,4 +242,23 @@ describe("App", () => {
       await screen.findByRole("heading", { name: "Your library is empty" }),
     ).toBeInTheDocument();
   });
+
+  it.each(["scheduledAt", "createdAt"] as const)(
+    "rejects saved content with an invalid %s date",
+    async (dateField) => {
+      const savedItem: ContentItem = {
+        ...testContents[0],
+        [dateField]: "not-a-date",
+      };
+      seedContents([savedItem]);
+      render(<App />);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Saved content has an unsupported format",
+      );
+      expect(
+        await screen.findByRole("heading", { name: "Your library is empty" }),
+      ).toBeInTheDocument();
+    },
+  );
 });
