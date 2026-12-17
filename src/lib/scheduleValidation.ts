@@ -13,4 +13,5 @@ export function getScheduleValidationError(
     return "Schedule must be in the future.";
   }
 
+  return undefined;
 }
