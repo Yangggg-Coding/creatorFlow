@@ -41,7 +41,18 @@ export default function App() {
     supported: notificationsSupported,
   } = useBrowserReminders(items);
   useEffect(() => {
-    setCurrentTime(Date.now());
+    const initialUpdate = window.setTimeout(
+      () => setCurrentTime(Date.now()),
+      0,
+    );
+    const intervalId = window.setInterval(
+      () => setCurrentTime(Date.now()),
+      60_000,
+    );
+    return () => {
+      window.clearTimeout(initialUpdate);
+      window.clearInterval(intervalId);
+    };
   }, []);
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const missedCount = items.filter(

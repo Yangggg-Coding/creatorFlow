@@ -115,8 +115,8 @@ export function useBrowserReminders(items: ContentItem[]) {
         if (newReminders.length > 0) {
           const updated = [...sent, ...newReminders].slice(-500);
           window.localStorage.setItem(SENT_KEY, JSON.stringify(updated));
-          setError(null);
         }
+        setError(null);
       } catch (caught) {
         setError(
           caught instanceof Error
