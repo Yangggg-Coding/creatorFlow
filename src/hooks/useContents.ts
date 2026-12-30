@@ -80,6 +80,11 @@ export function useContents() {
       status: "Idea",
       scheduledAt: input.scheduledAt,
       createdAt: new Date().toISOString(),
+      caption: input.caption?.trim() ?? "",
+      mediaUrl: input.mediaUrl?.trim() ?? "",
+      timezone:
+        input.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      recurrence: input.scheduledAt ? input.recurrence ?? "none" : "none",
     };
 
     setValidationError(null);
@@ -120,6 +125,15 @@ export function useContents() {
               title: input.title.trim(),
               platform: input.platform,
               scheduledAt: input.scheduledAt,
+              caption: input.caption?.trim() ?? "",
+              mediaUrl: input.mediaUrl?.trim() ?? "",
+              timezone:
+                input.timezone ??
+                item.timezone ??
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+              recurrence: input.scheduledAt
+                ? input.recurrence ?? "none"
+                : "none",
             }
           : item,
       ),

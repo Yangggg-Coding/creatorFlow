@@ -9,6 +9,10 @@ content. It is built with React, TypeScript, Vite, and Tailwind CSS.
   Facebook.
 - Track each item as Idea, Draft, Scheduled, or Published.
 - Add an optional publication date and time; past dates are rejected.
+- Set a timezone-aware daily, weekly, or monthly recurrence.
+- Add a caption and optional HTTP(S) media link to each post.
+- Opt in to browser reminders for upcoming and missed schedules. Reminders run
+  while CreatorFlow is open and browser notifications are permitted.
 - Search by title or platform, filter by status, and sort by creation date,
   title, or schedule.
 - View counts for total items and each workflow status.
@@ -16,11 +20,18 @@ content. It is built with React, TypeScript, Vite, and Tailwind CSS.
 - Use the mobile-friendly layout, including touch-sized controls and clear
   loading, empty, validation, and storage-error states.
 
-Scheduling is for planning only: CreatorFlow does not publish posts or connect
-to social media accounts. Content is stored in the current browser profile;
-clearing that browser's site data removes it. A new browser profile starts with
-an empty library. If saved data is invalid or unavailable, the app displays a
-warning and opens an empty library rather than substituting example content.
+CreatorFlow is a single-person, local-only workspace: it does not require an
+account or database. Content is stored in the current browser profile; clearing
+that browser's site data removes it, and another browser/device will not sync.
+If saved data is invalid or unavailable, the app displays a warning and opens
+an empty library rather than substituting example content.
+
+Scheduling remains a planning feature. The app does not connect to social
+accounts or publish posts. Browser reminders require the app to be open; this
+is not a background delivery guarantee. Missed schedules are highlighted so
+they can be reviewed and rescheduled. Email reminders and unattended scheduled
+publishing require a server-side worker and are not enabled in the local-only
+setup.
 
 ## Getting started
 

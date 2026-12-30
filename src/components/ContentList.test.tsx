@@ -99,6 +99,10 @@ describe("ContentList", () => {
       title: item.title,
       platform: item.platform,
       scheduledAt: "2999-12-31T10:00",
+      caption: "",
+      mediaUrl: "",
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      recurrence: "none",
     });
   });
 

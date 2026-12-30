@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import CalendarView from "./components/CalendarView";
 import ContentForm from "./components/ContentForm";
 import ContentList from "./components/ContentList";
 
 import { useContents } from "./hooks/useContents";
+import { useBrowserReminders } from "./hooks/useBrowserReminders";
 
 import type { ContentStatus } from "./types/models";
 import { CONTENT_STATUSES } from "./types/models";
@@ -22,6 +23,7 @@ function getScheduleTime(date: string | null): number {
 }
 
 export default function App() {
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
   const {
     items,
     addContent,
@@ -32,6 +34,23 @@ export default function App() {
     storageError,
     validationError,
   } = useContents();
+  const {
+    enabled: remindersEnabled,
+    error: reminderError,
+    enableReminders,
+    supported: notificationsSupported,
+  } = useBrowserReminders(items);
+  useEffect(() => {
+    setCurrentTime(Date.now());
+  }, []);
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const missedCount = items.filter(
+    (item) =>
+      currentTime !== null &&
+      item.status === "Scheduled" &&
+      item.scheduledAt !== null &&
+      Date.parse(item.scheduledAt) < currentTime,
+  ).length;
 
   const [filter, setFilter] = useState<StatusFilter>("All");
   const [search, setSearch] = useState("");
@@ -107,12 +126,27 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-[#53645c]">
-            <span
-              className="size-2 rounded-full bg-emerald-600"
-              aria-hidden="true"
-            />
-            Local workspace
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#53645c]">
+            <span className="flex items-center gap-2">
+              <span
+                className="size-2 rounded-full bg-emerald-600"
+                aria-hidden="true"
+              />
+              Local workspace
+            </span>
+            <span aria-label={`Timezone: ${timezone}`}>{timezone}</span>
+            <button
+              className="min-h-9 rounded-md border border-[#d5ded9] bg-white px-3 text-xs font-semibold text-[#44544c] hover:bg-[#f4f6f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              type="button"
+              onClick={() => void enableReminders()}
+              disabled={remindersEnabled}
+            >
+              {remindersEnabled
+                ? "Browser reminders on"
+                : notificationsSupported
+                  ? "Enable browser reminders"
+                  : "Notifications unsupported"}
+            </button>
           </div>
         </header>
 
@@ -131,6 +165,24 @@ export default function App() {
             role="alert"
           >
             {validationError}
+          </div>
+        )}
+
+        {reminderError && (
+          <div
+            className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            role="alert"
+          >
+            {reminderError}
+          </div>
+        )}
+
+        {missedCount > 0 && (
+          <div
+            className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+            role="status"
+          >
+            {missedCount} scheduled {missedCount === 1 ? "post is" : "posts are"} past due. Review and edit the missed schedule in the content list or calendar.
           </div>
         )}
 
@@ -290,7 +342,7 @@ export default function App() {
             </div>
 
             {contentView === "calendar" ? (
-              <CalendarView items={filteredItems} />
+              <CalendarView items={filteredItems} onEdit={updateContent} />
             ) : (
               <ContentList
                 items={filteredItems}

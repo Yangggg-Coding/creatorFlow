@@ -102,6 +102,38 @@ describe("App", () => {
     });
   });
 
+  it("saves timezone, recurrence, caption, and media metadata", async () => {
+    render(<App />);
+    await screen.findByRole("heading", { name: "Your library is empty" });
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), {
+      target: { value: "Recurring campaign" },
+    });
+    fireEvent.change(screen.getByLabelText("Schedule"), {
+      target: { value: "2999-12-31T10:00" },
+    });
+    fireEvent.change(screen.getByLabelText("Recurrence"), {
+      target: { value: "weekly" },
+    });
+    fireEvent.change(screen.getByLabelText("Caption"), {
+      target: { value: "A new episode" },
+    });
+    fireEvent.change(screen.getByLabelText("Media URL"), {
+      target: { value: "https://example.com/video.mp4" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add content" }));
+
+    await waitFor(() => {
+      const saved = window.localStorage.getItem(STORAGE_KEY) ?? "";
+      expect(saved).toContain('"recurrence":"weekly"');
+      expect(saved).toContain('"caption":"A new episode"');
+      expect(saved).toContain('"mediaUrl":"https://example.com/video.mp4"');
+      expect(saved).toContain(
+        `"timezone":"${Intl.DateTimeFormat().resolvedOptions().timeZone}"`,
+      );
+    });
+  });
+
   it("filters content by status", async () => {
     seedContents();
     render(<App />);
@@ -125,7 +157,12 @@ describe("App", () => {
   it("shows scheduled posts in the calendar and supports month navigation", async () => {
     const scheduledToday: ContentItem = {
       ...testContents[2],
-      scheduledAt: new Date().toISOString(),
+      scheduledAt: new Date(
+        new Date().getFullYear(),
+        new Date().getMonth(),
+        15,
+        12,
+      ).toISOString(),
     };
     seedContents([scheduledToday]);
     render(<App />);

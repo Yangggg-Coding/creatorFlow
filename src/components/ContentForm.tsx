@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 
 import {
   PLATFORMS,
+  RECURRENCES,
   type CreateContentInput,
   type Platform,
 } from "../types/models";
@@ -15,11 +16,17 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
   const [title, setTitle] = useState("");
   const [platform, setPlatform] = useState<Platform>(PLATFORMS[0]);
   const [scheduledAt, setScheduledAt] = useState("");
+  const [caption, setCaption] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [recurrence, setRecurrence] =
+    useState<CreateContentInput["recurrence"]>("none");
   const [errors, setErrors] = useState<{
     title?: string;
     platform?: string;
     scheduledAt?: string;
+    mediaUrl?: string;
   }>({});
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -39,6 +46,16 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
 
     const scheduleError = getScheduleValidationError(scheduledAt);
     if (scheduleError) nextErrors.scheduledAt = scheduleError;
+    if (mediaUrl.trim()) {
+      try {
+        const url = new URL(mediaUrl.trim());
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          nextErrors.mediaUrl = "Use an HTTP or HTTPS media URL.";
+        }
+      } catch {
+        nextErrors.mediaUrl = "Enter a valid media URL.";
+      }
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -47,11 +64,18 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
       title: trimmedTitle,
       platform,
       scheduledAt: scheduledAt || null,
+      caption: caption.trim(),
+      mediaUrl: mediaUrl.trim(),
+      timezone,
+      recurrence: scheduledAt ? recurrence : "none",
     });
 
     setTitle("");
     setPlatform(PLATFORMS[0]);
     setScheduledAt("");
+    setCaption("");
+    setMediaUrl("");
+    setRecurrence("none");
     setErrors({});
   }
 
@@ -163,6 +187,66 @@ export default function ContentForm({ onAdd }: ContentFormProps) {
             role="alert"
           >
             {errors.scheduledAt}
+          </span>
+        )}
+      </label>
+
+      <p className="-mt-2 text-xs text-[#718078]">
+        Times use {timezone}.
+      </p>
+
+      <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
+        Recurrence
+        <select
+          className="min-h-11 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 font-normal text-base text-[#182722] sm:text-sm"
+          value={recurrence}
+          onChange={(event) =>
+            setRecurrence(
+              event.target.value as CreateContentInput["recurrence"],
+            )
+          }
+          disabled={!scheduledAt}
+        >
+          {RECURRENCES.map((option) => (
+            <option key={option} value={option}>
+              {option === "none"
+                ? "Does not repeat"
+                : `Repeats ${option}`}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
+        Caption
+        <textarea
+          className="min-h-20 w-full rounded-md border border-[#d5ded9] bg-[#fbfcfb] px-3 py-2 font-normal text-base text-[#182722] outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm"
+          value={caption}
+          onChange={(event) => setCaption(event.target.value)}
+          maxLength={2200}
+          placeholder="Optional post caption"
+        />
+      </label>
+
+      <label className="grid gap-1.5 text-sm font-medium text-[#44544c]">
+        Media URL
+        <input
+          className={`min-h-11 w-full rounded-md border bg-[#fbfcfb] px-3 py-2 font-normal text-base text-[#182722] outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100 sm:text-sm ${
+            errors.mediaUrl ? "border-red-500 bg-red-50" : "border-[#d5ded9]"
+          }`}
+          type="url"
+          value={mediaUrl}
+          onChange={(event) => {
+            setMediaUrl(event.target.value);
+            setErrors((current) => ({ ...current, mediaUrl: undefined }));
+          }}
+          placeholder="https://…"
+          aria-invalid={Boolean(errors.mediaUrl)}
+          aria-describedby={errors.mediaUrl ? "media-url-error" : undefined}
+        />
+        {errors.mediaUrl && (
+          <span className="text-sm font-medium text-red-700" id="media-url-error" role="alert">
+            {errors.mediaUrl}
           </span>
         )}
       </label>

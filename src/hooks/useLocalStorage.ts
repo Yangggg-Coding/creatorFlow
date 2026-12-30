@@ -2,7 +2,11 @@ import type {
   ContentItem,
 } from "../types/models";
 
-import { isContentStatus, isPlatform } from "../types/models";
+import {
+  isContentStatus,
+  isPlatform,
+  isRecurrence,
+} from "../types/models";
 
 const STORAGE_KEY = "creatorflow:contents:v1";
 const DATE_TIME_PATTERN =
@@ -78,8 +82,22 @@ function isContentItem(value: unknown): value is ContentItem {
       (typeof item.scheduledAt === "string" &&
         isValidDateString(item.scheduledAt))) &&
     typeof item.createdAt === "string" &&
-    isValidDateString(item.createdAt)
+    isValidDateString(item.createdAt) &&
+    (item.caption === undefined || typeof item.caption === "string") &&
+    (item.mediaUrl === undefined || typeof item.mediaUrl === "string") &&
+    (item.timezone === undefined ||
+      (typeof item.timezone === "string" && isValidTimezone(item.timezone))) &&
+    (item.recurrence === undefined || isRecurrence(item.recurrence))
   );
+}
+
+function isValidTimezone(timezone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function loadContents(): {

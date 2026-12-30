@@ -11,6 +11,7 @@ import {
   CONTENT_STATUSES,
   isPlatform,
   PLATFORMS,
+  RECURRENCES,
 } from "../types/models";
 import { getScheduleValidationError } from "../lib/scheduleValidation";
 
@@ -23,6 +24,14 @@ interface ContentListProps {
   emptyTitle: string;
   emptyMessage: string;
   onClearFilters?: () => void;
+}
+
+function isMissed(item: ContentItem): boolean {
+  return (
+    item.status === "Scheduled" &&
+    Boolean(item.scheduledAt) &&
+    Date.parse(item.scheduledAt ?? "") < Date.now()
+  );
 }
 
 function formatDate(date: string | null): string {
@@ -72,12 +81,18 @@ function ContentCard({
   const [scheduledAt, setScheduledAt] = useState(
     toLocalDateTime(item.scheduledAt),
   );
+  const [caption, setCaption] = useState(item.caption ?? "");
+  const [mediaUrl, setMediaUrl] = useState(item.mediaUrl ?? "");
+  const [recurrence, setRecurrence] = useState(item.recurrence ?? "none");
   const [editError, setEditError] = useState<string | null>(null);
 
   function startEditing(): void {
     setTitle(item.title);
     setPlatform(item.platform);
     setScheduledAt(toLocalDateTime(item.scheduledAt));
+    setCaption(item.caption ?? "");
+    setMediaUrl(item.mediaUrl ?? "");
+    setRecurrence(item.recurrence ?? "none");
     setEditError(null);
     setConfirmingDelete(false);
     setEditing(true);
@@ -108,10 +123,28 @@ function ContentCard({
       return;
     }
 
+    if (mediaUrl.trim()) {
+      try {
+        const url = new URL(mediaUrl.trim());
+        if (url.protocol !== "https:" && url.protocol !== "http:") {
+          setEditError("Use an HTTP or HTTPS media URL.");
+          return;
+        }
+      } catch {
+        setEditError("Enter a valid media URL.");
+        return;
+      }
+    }
+
     onEdit(item.id, {
       title: trimmedTitle,
       platform,
       scheduledAt: scheduledAt || null,
+      caption: caption.trim(),
+      mediaUrl: mediaUrl.trim(),
+      timezone:
+        item.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      recurrence: scheduledAt ? recurrence : "none",
     });
     setEditing(false);
   }
@@ -159,6 +192,52 @@ function ContentCard({
             />
           </label>
 
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
+            Recurrence
+            <select
+              className="min-h-11 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base sm:text-sm"
+              value={recurrence}
+              onChange={(event) =>
+                setRecurrence(
+                  event.target.value as typeof recurrence,
+                )
+              }
+              disabled={!scheduledAt}
+            >
+              {RECURRENCES.map((option) => (
+                <option key={option} value={option}>
+                  {option === "none"
+                    ? "Does not repeat"
+                    : `Repeats ${option}`}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
+            Caption
+            <textarea
+              className="min-h-20 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base sm:text-sm"
+              value={caption}
+              onChange={(event) => setCaption(event.target.value)}
+              maxLength={2200}
+            />
+          </label>
+
+          <label className="grid gap-1 text-sm font-medium text-[#44544c]">
+            Media URL
+            <input
+              className="min-h-11 w-full rounded-md border border-[#d5ded9] bg-white px-3 py-2 text-base sm:text-sm"
+              type="url"
+              value={mediaUrl}
+              onChange={(event) => setMediaUrl(event.target.value)}
+              placeholder="https://…"
+            />
+          </label>
+          <p className="text-xs text-[#718078]">
+            Times use {item.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}.
+          </p>
+
           {editError && (
             <p className="text-sm font-medium text-red-700" role="alert">
               {editError}
@@ -196,11 +275,31 @@ function ContentCard({
           {item.title}
         </h3>
 
-        <p className="mt-2 text-xs text-[#687770]">
+        <p className={`mt-2 text-xs ${isMissed(item) ? "font-semibold text-red-700" : "text-[#687770]"}`}>
           {item.scheduledAt
-            ? `Scheduled ${formatDate(item.scheduledAt)}`
+            ? `${isMissed(item) ? "Missed schedule" : "Scheduled"} ${formatDate(item.scheduledAt)}`
             : "No schedule set"}
         </p>
+        {item.scheduledAt && item.recurrence && item.recurrence !== "none" && (
+          <p className="mt-1 text-xs text-[#687770]">
+            Repeats {item.recurrence} · {item.timezone ?? "local time"}
+          </p>
+        )}
+        {item.caption && (
+          <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-[#53645c]">
+            {item.caption}
+          </p>
+        )}
+        {item.mediaUrl && (
+          <a
+            className="mt-1 inline-block break-all text-xs text-emerald-800 underline"
+            href={item.mediaUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View linked media
+          </a>
+        )}
 
         <small className="mt-1 block text-[11px] text-[#89968f]">
           Added {new Date(item.createdAt).toLocaleDateString()}
@@ -228,7 +327,7 @@ function ContentCard({
           type="button"
           onClick={startEditing}
         >
-          Edit
+          {isMissed(item) ? "Review missed schedule" : "Edit"}
         </button>
 
         {confirmingDelete ? (
