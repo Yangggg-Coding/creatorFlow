@@ -7,11 +7,17 @@ const OPT_IN_KEY = "creatorflow:browser-reminders:v1";
 const SENT_KEY = "creatorflow:sent-reminders:v1";
 const REMINDER_WINDOW_MS = 15 * 60_000;
 
-function isReminderOptedIn(): boolean {
+function loadReminderPreference(): { enabled: boolean; error: string | null } {
   try {
-    return window.localStorage.getItem(OPT_IN_KEY) === "true";
+    return {
+      enabled: window.localStorage.getItem(OPT_IN_KEY) === "true",
+      error: null,
+    };
   } catch {
-    return false;
+    return {
+      enabled: false,
+      error: "Unable to read the browser reminder preference.",
+    };
   }
 }
 
@@ -25,12 +31,15 @@ function loadSentReminderKeys(): Set<string> {
 }
 
 export function useBrowserReminders(items: ContentItem[]) {
-  const [enabled, setEnabled] = useState(isReminderOptedIn);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState(loadReminderPreference);
+  const { enabled, error } = state;
 
   const enableReminders = useCallback(async () => {
     if (!("Notification" in window)) {
-      setError("This browser does not support notifications.");
+      setState((current) => ({
+        ...current,
+        error: "This browser does not support notifications.",
+      }));
       return;
     }
 
@@ -39,20 +48,24 @@ export function useBrowserReminders(items: ContentItem[]) {
         ? await Notification.requestPermission()
         : Notification.permission;
     if (permission !== "granted") {
-      setError(
-        permission === "denied"
-          ? "Notifications are blocked in this browser's site settings."
-          : "Browser notification permission was not granted.",
-      );
+      setState((current) => ({
+        ...current,
+        error:
+          permission === "denied"
+            ? "Notifications are blocked in this browser's site settings."
+            : "Browser notification permission was not granted.",
+      }));
       return;
     }
 
     try {
       window.localStorage.setItem(OPT_IN_KEY, "true");
-      setEnabled(true);
-      setError(null);
+      setState({ enabled: true, error: null });
     } catch {
-      setError("Unable to save the browser reminder preference.");
+      setState((current) => ({
+        ...current,
+        error: "Unable to save the browser reminder preference.",
+      }));
     }
   }, []);
 
@@ -116,13 +129,15 @@ export function useBrowserReminders(items: ContentItem[]) {
           const updated = [...sent, ...newReminders].slice(-500);
           window.localStorage.setItem(SENT_KEY, JSON.stringify(updated));
         }
-        setError(null);
+        setState((current) => ({ ...current, error: null }));
       } catch (caught) {
-        setError(
-          caught instanceof Error
-            ? `Unable to process reminders: ${caught.message}`
-            : "Unable to process reminders.",
-        );
+        setState((current) => ({
+          ...current,
+          error:
+            caught instanceof Error
+              ? `Unable to process reminders: ${caught.message}`
+              : "Unable to process reminders.",
+        }));
       }
     }
 

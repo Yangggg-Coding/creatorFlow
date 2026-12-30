@@ -161,12 +161,17 @@ export default function App() {
           </div>
         </header>
 
-        {storageError && (
+        {(storageError || reminderError) && (
           <div
-            className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className={`mb-5 rounded-lg border px-4 py-3 text-sm ${
+              storageError
+                ? "border-red-200 bg-red-50 text-red-800"
+                : "border-amber-200 bg-amber-50 text-amber-900"
+            }`}
             role="alert"
           >
-            {storageError}
+            {storageError && <p>{storageError}</p>}
+            {reminderError && <p>{reminderError}</p>}
           </div>
         )}
 
@@ -176,15 +181,6 @@ export default function App() {
             role="alert"
           >
             {validationError}
-          </div>
-        )}
-
-        {reminderError && (
-          <div
-            className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
-            role="alert"
-          >
-            {reminderError}
           </div>
         )}
 

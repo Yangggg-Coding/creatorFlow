@@ -26,6 +26,17 @@ interface ContentListProps {
   onClearFilters?: () => void;
 }
 
+function getSafeMediaUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function isMissed(item: ContentItem): boolean {
   return (
     item.status === "Scheduled" &&
@@ -85,6 +96,7 @@ function ContentCard({
   const [mediaUrl, setMediaUrl] = useState(item.mediaUrl ?? "");
   const [recurrence, setRecurrence] = useState(item.recurrence ?? "none");
   const [editError, setEditError] = useState<string | null>(null);
+  const safeMediaUrl = getSafeMediaUrl(item.mediaUrl ?? "");
 
   function startEditing(): void {
     setTitle(item.title);
@@ -290,10 +302,10 @@ function ContentCard({
             {item.caption}
           </p>
         )}
-        {item.mediaUrl && (
+        {safeMediaUrl && (
           <a
             className="mt-1 inline-block break-all text-xs text-emerald-800 underline"
-            href={item.mediaUrl}
+            href={safeMediaUrl}
             target="_blank"
             rel="noreferrer"
           >
