@@ -65,7 +65,7 @@ function isValidDateString(value: string): boolean {
   return !Number.isNaN(Date.parse(value));
 }
 
-//check if the structure is corret
+
 function isContentItem(value: unknown): value is ContentItem {
   if (typeof value != "object" || value === null) {
     return false;
